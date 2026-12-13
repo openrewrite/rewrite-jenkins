@@ -59,7 +59,7 @@ public class IsJenkinsPlugin extends Recipe {
                 return new XmlVisitor<ExecutionContext>() {
                     @Override
                     public Xml visitDocument(Xml.Document document, ExecutionContext ctx) {
-                        String jenkinsVersion = Jenkins.isJenkinsPluginPom(document);
+                        String jenkinsVersion = Jenkins.isJenkinsPluginPom(document, ctx);
                         if (jenkinsVersion != null && versionComparator.isValid(null, jenkinsVersion) &&
                                 !document.getMarkers().findFirst(SearchResult.class).isPresent()) {
                             return SearchResult.found(document, jenkinsVersion);
