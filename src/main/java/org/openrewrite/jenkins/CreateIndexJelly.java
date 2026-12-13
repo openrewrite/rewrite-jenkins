@@ -73,7 +73,7 @@ public class CreateIndexJelly extends ScanningRecipe<CreateIndexJelly.Scanned> {
                 String fileName = path.getFileName().toString();
                 if ("index.jelly".equals(fileName)) {
                     acc.indexJellies.add(path.toString());
-                } else if (Jenkins.isJenkinsPluginPom(sourceFile) != null) {
+                } else if (Jenkins.isJenkinsPluginPom(sourceFile, ctx) != null) {
                     Xml.Document pom = (Xml.Document) sourceFile;
                     TagExtractor tags = new TagExtractor();
                     tags.visit(pom, ctx);

@@ -17,7 +17,9 @@ package org.openrewrite.jenkins;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import org.openrewrite.ExecutionContext;
 import org.openrewrite.SourceFile;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 
 import java.util.function.Predicate;
@@ -38,8 +40,12 @@ class Jenkins {
      * @return jenkins-core's version if managed, otherwise null
      */
     public static @Nullable String isJenkinsPluginPom(SourceFile sourceFile) {
-        return sourceFile.getMarkers()
-                .findFirst(MavenResolutionResult.class)
+        return isJenkinsPluginPom(sourceFile, null);
+    }
+
+    public static @Nullable String isJenkinsPluginPom(SourceFile sourceFile, @Nullable ExecutionContext ctx) {
+        return (ctx == null ? sourceFile.getMarkers().findFirst(MavenResolutionResult.class) :
+                MavenExecutionContextView.view(ctx).getResolutionResult(sourceFile))
                 .map(mavenResolution -> mavenResolution.getPom().getManagedVersion("org.jenkins-ci.main",
                             "jenkins-core", null, null))
                 .orElse(null);

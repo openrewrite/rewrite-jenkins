@@ -20,7 +20,6 @@ import lombok.Value;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
-import org.openrewrite.marker.Markers;
 import org.openrewrite.maven.AddManagedDependency;
 import org.openrewrite.maven.ChangeManagedDependencyGroupIdAndArtifactId;
 import org.openrewrite.maven.MavenIsoVisitor;
@@ -32,7 +31,6 @@ import org.openrewrite.xml.tree.Xml;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 import static java.util.Collections.emptyList;
 
@@ -58,15 +56,10 @@ public class AddPluginsBom extends Recipe {
         return new MavenIsoVisitor<ExecutionContext>() {
             @Override
             public Xml.Document visitDocument(Xml.Document document, ExecutionContext ctx) {
-                Markers m = document.getMarkers();
-                Optional<MavenResolutionResult> maybeMavenResult = m.findFirst(MavenResolutionResult.class);
-                if (!maybeMavenResult.isPresent()) {
+                if (Jenkins.isJenkinsPluginPom(document, ctx) == null) {
                     return document;
                 }
-                if (Jenkins.isJenkinsPluginPom(document) == null) {
-                    return document;
-                }
-                MavenResolutionResult result = maybeMavenResult.get();
+                MavenResolutionResult result = getResolutionResult();
                 ResolvedPom resolvedPom = result.getPom();
                 Pom pom = resolvedPom.getRequested();
                 List<ManagedDependency> dependencyManagement = pom.getDependencyManagement();
