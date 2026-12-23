@@ -40,7 +40,7 @@ class UpgradeJavaVersionTest implements RewriteTest {
           groovy(
             """
               #!/usr/bin/env groovy
-              
+
               stage("Checkout") {
                   scmCheckout {
                       java_version = "openjdk11"
@@ -50,7 +50,7 @@ class UpgradeJavaVersionTest implements RewriteTest {
               """,
             """
               #!/usr/bin/env groovy
-              
+
               stage("Checkout") {
                   scmCheckout {
                       java_version = "openjdk17"

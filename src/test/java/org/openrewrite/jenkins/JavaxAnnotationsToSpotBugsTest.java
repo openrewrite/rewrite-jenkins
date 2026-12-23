@@ -39,13 +39,13 @@ class JavaxAnnotationsToSpotBugsTest implements RewriteTest {
             import javax.annotation.CheckForNull;
             import javax.annotation.Nonnull;
             import java.util.Objects;
-                            
+
             public class A {
                 @CheckForNull
                 public String key() {
                     return null;
                 }
-                            
+
                 public @Nonnull String myMethod(String in) {
                     return Objects.equals(in, "a") ? "yes" : "no";
                 }
@@ -53,16 +53,16 @@ class JavaxAnnotationsToSpotBugsTest implements RewriteTest {
             """,
           """
             import edu.umd.cs.findbugs.annotations.NonNull;
-                            
+
             import edu.umd.cs.findbugs.annotations.CheckForNull;
             import java.util.Objects;
-                            
+
             public class A {
                 @CheckForNull
                 public String key() {
                     return null;
                 }
-                            
+
                 public @NonNull String myMethod(String in) {
                     return Objects.equals(in, "a") ? "yes" : "no";
                 }
@@ -76,14 +76,14 @@ class JavaxAnnotationsToSpotBugsTest implements RewriteTest {
         rewriteRun(java(
           """
             import javax.annotation.Nonnull;
-                        
+
             public class A {
                 static @Nonnull String CONSTANT = "A";
             }
             """,
           """
             import edu.umd.cs.findbugs.annotations.NonNull;
-                        
+
             public class A {
                 static @NonNull String CONSTANT = "A";
             }
@@ -106,7 +106,7 @@ class JavaxAnnotationsToSpotBugsTest implements RewriteTest {
             """,
           """
             import edu.umd.cs.findbugs.annotations.CheckForNull;
-                
+
             public class A {
                 @CheckForNull
                 public String key() {
