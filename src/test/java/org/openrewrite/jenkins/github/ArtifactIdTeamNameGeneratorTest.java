@@ -30,14 +30,14 @@ class ArtifactIdTeamNameGeneratorTest {
     private final ArtifactIdTeamNameGenerator generator = new ArtifactIdTeamNameGenerator();
 
     @CsvSource({
-      "commons-text-api,@jenkinsci/commons-text-api-plugin-developers",
-      "stashNotifier,@jenkinsci/stashnotifier-plugin-developers",
-      "aws-java-sdk-parent,@jenkinsci/aws-java-sdk-plugin-developers",
-      "warnings-ng-parent,@jenkinsci/warnings-ng-plugin-developers",
-      "build-user-vars-plugin,@jenkinsci/build-user-vars-plugin-developers",
-      "project-stats-plugin,@jenkinsci/project-stats-plugin-developers",
-      "plugin-usage-plugin,@jenkinsci/plugin-usage-plugin-developers",
-      "build-keeper-plugin,@jenkinsci/build-keeper-plugin-developers",
+            "commons-text-api,@jenkinsci/commons-text-api-plugin-developers",
+            "stashNotifier,@jenkinsci/stashnotifier-plugin-developers",
+            "aws-java-sdk-parent,@jenkinsci/aws-java-sdk-plugin-developers",
+            "warnings-ng-parent,@jenkinsci/warnings-ng-plugin-developers",
+            "build-user-vars-plugin,@jenkinsci/build-user-vars-plugin-developers",
+            "project-stats-plugin,@jenkinsci/project-stats-plugin-developers",
+            "plugin-usage-plugin,@jenkinsci/plugin-usage-plugin-developers",
+            "build-keeper-plugin,@jenkinsci/build-keeper-plugin-developers" ,
     })
     @ParameterizedTest
     void shouldGenerateExpectedTeamName(String artifactId, String expected) {
@@ -60,10 +60,10 @@ class ArtifactIdTeamNameGeneratorTest {
             assertThat(is).isNotNull();
             try (BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
                 return br.lines()
-                  .filter(s -> !s.isBlank())
-                  .map(String::trim)
-                  .map(s -> "@jenkinsci/" + s)
-                  .anyMatch(s -> s.equals(team));
+                        .filter(s -> !s.isBlank())
+                        .map(String::trim)
+                        .map(s -> "@jenkinsci/" + s)
+                        .anyMatch(s -> s.equals(team));
             }
         } catch (IOException e) {
             throw new RuntimeException(e);

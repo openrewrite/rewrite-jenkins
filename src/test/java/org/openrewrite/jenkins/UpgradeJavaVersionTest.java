@@ -36,132 +36,132 @@ class UpgradeJavaVersionTest implements RewriteTest {
     @Test
     void openJdk() {
         rewriteRun(
-          //language=groovy
-          groovy(
-            """
-              #!/usr/bin/env groovy
+                //language=groovy
+                groovy(
+                        """
+                                #!/usr/bin/env groovy
 
-              stage("Checkout") {
-                  scmCheckout {
-                      java_version = "openjdk11"
-                      deleteWorkspace = 'false'
-                  }
-              }
-              """,
-            """
-              #!/usr/bin/env groovy
+                                stage("Checkout") {
+                                    scmCheckout {
+                                        java_version = "openjdk11"
+                                        deleteWorkspace = 'false'
+                                    }
+                                }
+                                """,
+                        """
+                                #!/usr/bin/env groovy
 
-              stage("Checkout") {
-                  scmCheckout {
-                      java_version = "openjdk17"
-                      deleteWorkspace = 'false'
-                  }
-              }
-              """,
-            spec -> spec.path("Jenkinsfile"))
+                                stage("Checkout") {
+                                    scmCheckout {
+                                        java_version = "openjdk17"
+                                        deleteWorkspace = 'false'
+                                    }
+                                }
+                                """,
+                        spec -> spec.path("Jenkinsfile"))
         );
     }
 
     @Test
     void jdk() {
         rewriteRun(
-          spec -> spec.recipe(new UpgradeJavaVersion(17, "openjdk")),
-          //language=groovy
-          groovy(
-            """
-              node('cicd-build') {
-                  stage ("Titan") {
-                      titan {
-                          gitSource = "github"
-                          projectType = "java"
-                          mavenVersion = '3.5'
-                          javaVersion = 'jdk11'
-                          minimumCodeCoverage = 86
-                          codeCoverageFilePath = "/target/site/jacoco/index.html"
-                      }
-                  }
-              }
-              """,
-            """
-              node('cicd-build') {
-                  stage ("Titan") {
-                      titan {
-                          gitSource = "github"
-                          projectType = "java"
-                          mavenVersion = '3.5'
-                          javaVersion = 'openjdk17'
-                          minimumCodeCoverage = 86
-                          codeCoverageFilePath = "/target/site/jacoco/index.html"
-                      }
-                  }
-              }
-              """,
-            spec -> spec.path("Jenkinsfile"))
+                spec -> spec.recipe(new UpgradeJavaVersion(17, "openjdk")),
+                //language=groovy
+                groovy(
+                        """
+                                node('cicd-build') {
+                                    stage ("Titan") {
+                                        titan {
+                                            gitSource = "github"
+                                            projectType = "java"
+                                            mavenVersion = '3.5'
+                                            javaVersion = 'jdk11'
+                                            minimumCodeCoverage = 86
+                                            codeCoverageFilePath = "/target/site/jacoco/index.html"
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                node('cicd-build') {
+                                    stage ("Titan") {
+                                        titan {
+                                            gitSource = "github"
+                                            projectType = "java"
+                                            mavenVersion = '3.5'
+                                            javaVersion = 'openjdk17'
+                                            minimumCodeCoverage = 86
+                                            codeCoverageFilePath = "/target/site/jacoco/index.html"
+                                        }
+                                    }
+                                }
+                                """,
+                        spec -> spec.path("Jenkinsfile"))
         );
     }
 
     @Test
     void scmCheckout() {
         rewriteRun(
-          spec -> spec.recipe(new UpgradeJavaVersion(21, "jdk")),
-          //language=groovy
-          groovy(
-            """
-              node('cicd-build') {
-                  stage("Checkout") {
-                      scmCheckout {
-                          deleteWorkspace = 'false'
-                          maven_version = "maven 3.5"
-                      }
-                  }
-              }
-              """,
-            """
-              node('cicd-build') {
-                  stage("Checkout") {
-                      scmCheckout {
-                          deleteWorkspace = 'false'
-                          maven_version = "maven 3.5"
-                          java_version = 'jdk21'
-                      }
-                  }
-              }
-              """,
-            spec -> spec.path("Jenkinsfile")
-              // Normally a Jenkinsfile itself would not have the marker, but this is convenient for testing
-              .markers(new JavaProject(Tree.randomId(), "foo", null)))
+                spec -> spec.recipe(new UpgradeJavaVersion(21, "jdk")),
+                //language=groovy
+                groovy(
+                        """
+                                node('cicd-build') {
+                                    stage("Checkout") {
+                                        scmCheckout {
+                                            deleteWorkspace = 'false'
+                                            maven_version = "maven 3.5"
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                node('cicd-build') {
+                                    stage("Checkout") {
+                                        scmCheckout {
+                                            deleteWorkspace = 'false'
+                                            maven_version = "maven 3.5"
+                                            java_version = 'jdk21'
+                                        }
+                                    }
+                                }
+                                """,
+                        spec -> spec.path("Jenkinsfile")
+                                // Normally a Jenkinsfile itself would not have the marker, but this is convenient for testing
+                                .markers(new JavaProject(Tree.randomId(), "foo", null)))
         );
     }
 
     @Test
     void nullDistributionInScmCheckout() {
         rewriteRun(
-          //language=groovy
-          groovy(
-            """
-              node('cicd-build') {
-                  stage("Checkout") {
-                      scmCheckout {
-                          deleteWorkspace = 'false'
-                          maven_version = "maven 3.5"
-                      }
-                  }
-              }
-              """,
-            """
-              node('cicd-build') {
-                  stage("Checkout") {
-                      scmCheckout {
-                          deleteWorkspace = 'false'
-                          maven_version = "maven 3.5"
-                          java_version = '17'
-                      }
-                  }
-              }
-              """,
-            spec -> spec.path("Jenkinsfile")
-              // Normally a Jenkinsfile itself would not have the marker, but this is convenient for testing
-              .markers(new JavaProject(Tree.randomId(), "foo", null)))
+                //language=groovy
+                groovy(
+                        """
+                                node('cicd-build') {
+                                    stage("Checkout") {
+                                        scmCheckout {
+                                            deleteWorkspace = 'false'
+                                            maven_version = "maven 3.5"
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                node('cicd-build') {
+                                    stage("Checkout") {
+                                        scmCheckout {
+                                            deleteWorkspace = 'false'
+                                            maven_version = "maven 3.5"
+                                            java_version = '17'
+                                        }
+                                    }
+                                }
+                                """,
+                        spec -> spec.path("Jenkinsfile")
+                                // Normally a Jenkinsfile itself would not have the marker, but this is convenient for testing
+                                .markers(new JavaProject(Tree.randomId(), "foo", null)))
         );
     }
 }

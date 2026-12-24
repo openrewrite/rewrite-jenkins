@@ -45,14 +45,14 @@ class JenkinsTest {
 
     static Stream<Arguments> versionToBom() {
         return Stream.of(
-          arguments("2.277.3", "bom-2.277.x"),
-          arguments("2.319.1", "bom-2.319.x"),
-          arguments("2.361.4", "bom-2.361.x"),
-          arguments("2.401.2", "bom-2.401.x"),
-          arguments("2.384", "bom-weekly"),
-          arguments("2.401", "bom-weekly"),
-          arguments("888888-SNAPSHOT", "bom-weekly"),
-          arguments("2.379-rc33114.2f90818f6a_35", "bom-weekly")
+                arguments("2.277.3", "bom-2.277.x"),
+                arguments("2.319.1", "bom-2.319.x"),
+                arguments("2.361.4", "bom-2.361.x"),
+                arguments("2.401.2", "bom-2.401.x"),
+                arguments("2.384", "bom-weekly"),
+                arguments("2.401", "bom-weekly"),
+                arguments("888888-SNAPSHOT", "bom-weekly"),
+                arguments("2.379-rc33114.2f90818f6a_35", "bom-weekly")
         );
     }
 }
