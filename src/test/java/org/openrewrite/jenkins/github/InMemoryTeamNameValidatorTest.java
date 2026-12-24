@@ -35,7 +35,7 @@ class InMemoryTeamNameValidatorTest {
     @NullAndEmptySource
     @ParameterizedTest
     @ValueSource(strings = {
-      "@jenkinsci/-plugin-developers",             // we didn't get anything for the artifactId
+            "@jenkinsci/-plugin-developers" ,             // we didn't get anything for the artifactId
     })
     void shouldNotValidate(String input) {
         boolean actual = validator.isValid(input);

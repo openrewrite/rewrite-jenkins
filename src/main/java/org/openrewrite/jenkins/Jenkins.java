@@ -47,7 +47,7 @@ class Jenkins {
         return (ctx == null ? sourceFile.getMarkers().findFirst(MavenResolutionResult.class) :
                 MavenExecutionContextView.view(ctx).getResolutionResult(sourceFile))
                 .map(mavenResolution -> mavenResolution.getPom().getManagedVersion("org.jenkins-ci.main",
-                            "jenkins-core", null, null))
+                        "jenkins-core", null, null))
                 .orElse(null);
     }
 

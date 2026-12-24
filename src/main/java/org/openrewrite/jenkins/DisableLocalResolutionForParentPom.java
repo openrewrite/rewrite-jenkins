@@ -35,7 +35,7 @@ public class DisableLocalResolutionForParentPom extends Recipe {
     String displayName = "Disables local file resolution for parent POM";
 
     String description = "Explicitly sets `<relativePath/>` to disable file resolution, as recommended in the " +
-                "[plugin development guide](https://www.jenkins.io/doc/developer/plugin-development/updating-parent/).";
+            "[plugin development guide](https://www.jenkins.io/doc/developer/plugin-development/updating-parent/).";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

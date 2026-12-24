@@ -100,8 +100,7 @@ public class UpgradeVersionProperty extends Recipe {
                 if (t.getValue().get().contains("${jenkins.baseline}")) {
                     if (minimumVersion.matches("\\d+\\.\\d+")) {
                         newValue = "${jenkins.baseline}";
-                    }
-                    else {
+                    } else {
                         newValue = "${jenkins.baseline}." + minimumVersion.substring(minimumVersion.lastIndexOf('.') + 1);
                     }
                 }

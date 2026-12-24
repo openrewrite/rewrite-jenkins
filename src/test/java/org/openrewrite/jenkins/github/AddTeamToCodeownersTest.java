@@ -33,26 +33,26 @@ class AddTeamToCodeownersTest implements RewriteTest {
     @Language("xml")
     // language=xml
     private static final String POM = """
-      <project>
-          <parent>
-              <groupId>org.jenkins-ci.plugins</groupId>
-              <artifactId>plugin</artifactId>
-              <version>4.86</version>
-          </parent>
-          <artifactId>sample</artifactId>
-          <version>0.1</version>
-          <repositories>
-              <repository>
-                  <id>maven-central</id>
-                  <url>https://repo1.maven.org/maven2/</url>
-              </repository>
-              <repository>
-                  <id>repo.jenkins-ci.org</id>
-                  <url>https://repo.jenkins-ci.org/public/</url>
-              </repository>
-          </repositories>
-      </project>
-      """;
+            <project>
+                <parent>
+                    <groupId>org.jenkins-ci.plugins</groupId>
+                    <artifactId>plugin</artifactId>
+                    <version>4.86</version>
+                </parent>
+                <artifactId>sample</artifactId>
+                <version>0.1</version>
+                <repositories>
+                    <repository>
+                        <id>maven-central</id>
+                        <url>https://repo1.maven.org/maven2/</url>
+                    </repository>
+                    <repository>
+                        <id>repo.jenkins-ci.org</id>
+                        <url>https://repo.jenkins-ci.org/public/</url>
+                    </repository>
+                </repositories>
+            </project>
+            """;
 
     @Override
     public void defaults(RecipeSpec spec) {
@@ -63,146 +63,146 @@ class AddTeamToCodeownersTest implements RewriteTest {
     @Test
     void shouldAddFileIfMissing() {
         rewriteRun(
-          pomXml(POM),
-          text(null,
-            """
-              * @jenkinsci/sample-plugin-developers
-              """,
-            s -> s.path(".github/CODEOWNERS").noTrim()
-          )
+                pomXml(POM),
+                text(null,
+                        """
+                                * @jenkinsci/sample-plugin-developers
+                                """,
+                        s -> s.path(".github/CODEOWNERS").noTrim()
+                )
         );
     }
 
     @Test
     void shouldAddLineIfTeamNotDefinedForAllRetainingTrailingSpace() {
         rewriteRun(
-          pomXml(POM),
-          text(
-            """
-              # This is a comment.
-              *       @global-owner1 @global-owner2
-              *.js    @js-owner #This is an inline comment.
-              /build/logs/ @doctocat
+                pomXml(POM),
+                text(
+                        """
+                                # This is a comment.
+                                *       @global-owner1 @global-owner2
+                                *.js    @js-owner #This is an inline comment.
+                                /build/logs/ @doctocat
 
-              """,
-            """
-              # This is a comment.
-              *       @jenkinsci/sample-plugin-developers
-              *       @global-owner1 @global-owner2
-              *.js    @js-owner #This is an inline comment.
-              /build/logs/ @doctocat
+                                """,
+                        """
+                                # This is a comment.
+                                *       @jenkinsci/sample-plugin-developers
+                                *       @global-owner1 @global-owner2
+                                *.js    @js-owner #This is an inline comment.
+                                /build/logs/ @doctocat
 
-              """,
-            s -> s.path(".github/CODEOWNERS").noTrim()
-          )
+                                """,
+                        s -> s.path(".github/CODEOWNERS").noTrim()
+                )
         );
     }
 
     @Test
     void shouldAddLineIfTeamNotDefinedForAllRetaining() {
         rewriteRun(
-          pomXml(POM),
-          text(
-            """
-              # This is a comment.
-              *       @global-owner1 @global-owner2
-              *.js    @js-owner #This is an inline comment.
-              /build/logs/ @doctocat
-              """,
-            """
-              # This is a comment.
-              *       @jenkinsci/sample-plugin-developers
-              *       @global-owner1 @global-owner2
-              *.js    @js-owner #This is an inline comment.
-              /build/logs/ @doctocat
-              """,
-            s -> s.path(".github/CODEOWNERS").noTrim()
-          )
+                pomXml(POM),
+                text(
+                        """
+                                # This is a comment.
+                                *       @global-owner1 @global-owner2
+                                *.js    @js-owner #This is an inline comment.
+                                /build/logs/ @doctocat
+                                """,
+                        """
+                                # This is a comment.
+                                *       @jenkinsci/sample-plugin-developers
+                                *       @global-owner1 @global-owner2
+                                *.js    @js-owner #This is an inline comment.
+                                /build/logs/ @doctocat
+                                """,
+                        s -> s.path(".github/CODEOWNERS").noTrim()
+                )
         );
     }
 
     @Test
     void shouldHandleMultiModule() {
         rewriteRun(
-          mavenProject("sample-parent",
-            pomXml("""
-              <project>
-                  <groupId>org.example</groupId>
-                  <artifactId>sample-parent</artifactId>
-                  <version>0.1</version>
-                  <packaging>pom</packaging>
-                  <modules>
-                      <module>plugin</module>
-                      <module>different-plugin</module>
-                  </modules>
-              </project>
-              """),
-            mavenProject("plugin",
-              pomXml("""
-                <project>
-                    <parent>
-                        <groupId>org.jenkins-ci.plugins</groupId>
-                        <artifactId>plugin</artifactId>
-                        <version>4.86</version>
-                    </parent>
-                    <artifactId>my-plugin</artifactId>
-                    <version>0.1</version>
-                    <repositories>
-                        <repository>
-                            <id>maven-central</id>
-                            <url>https://repo1.maven.org/maven2/</url>
-                        </repository>
-                        <repository>
-                            <id>repo.jenkins-ci.org</id>
-                            <url>https://repo.jenkins-ci.org/public/</url>
-                        </repository>
-                    </repositories>
-                </project>
-                """)),
-            mavenProject("different-plugin",
-              pomXml("""
-                <project>
-                    <parent>
-                        <groupId>org.jenkins-ci.plugins</groupId>
-                        <artifactId>plugin</artifactId>
-                        <version>4.86</version>
-                    </parent>
-                    <artifactId>different-plugin</artifactId>
-                    <version>0.1</version>
-                    <repositories>
-                        <repository>
-                            <id>maven-central</id>
-                            <url>https://repo1.maven.org/maven2/</url>
-                        </repository>
-                        <repository>
-                            <id>repo.jenkins-ci.org</id>
-                            <url>https://repo.jenkins-ci.org/public/</url>
-                        </repository>
-                    </repositories>
-                </project>
-                """))),
-          text(
-            null,
-            """
-              * @jenkinsci/sample-plugin-developers
-              """,
-            s -> s.path(".github/CODEOWNERS").noTrim()
-          ));
+                mavenProject("sample-parent",
+                        pomXml("""
+                                <project>
+                                    <groupId>org.example</groupId>
+                                    <artifactId>sample-parent</artifactId>
+                                    <version>0.1</version>
+                                    <packaging>pom</packaging>
+                                    <modules>
+                                        <module>plugin</module>
+                                        <module>different-plugin</module>
+                                    </modules>
+                                </project>
+                                """),
+                        mavenProject("plugin",
+                                pomXml("""
+                                        <project>
+                                            <parent>
+                                                <groupId>org.jenkins-ci.plugins</groupId>
+                                                <artifactId>plugin</artifactId>
+                                                <version>4.86</version>
+                                            </parent>
+                                            <artifactId>my-plugin</artifactId>
+                                            <version>0.1</version>
+                                            <repositories>
+                                                <repository>
+                                                    <id>maven-central</id>
+                                                    <url>https://repo1.maven.org/maven2/</url>
+                                                </repository>
+                                                <repository>
+                                                    <id>repo.jenkins-ci.org</id>
+                                                    <url>https://repo.jenkins-ci.org/public/</url>
+                                                </repository>
+                                            </repositories>
+                                        </project>
+                                        """)),
+                        mavenProject("different-plugin",
+                                pomXml("""
+                                        <project>
+                                            <parent>
+                                                <groupId>org.jenkins-ci.plugins</groupId>
+                                                <artifactId>plugin</artifactId>
+                                                <version>4.86</version>
+                                            </parent>
+                                            <artifactId>different-plugin</artifactId>
+                                            <version>0.1</version>
+                                            <repositories>
+                                                <repository>
+                                                    <id>maven-central</id>
+                                                    <url>https://repo1.maven.org/maven2/</url>
+                                                </repository>
+                                                <repository>
+                                                    <id>repo.jenkins-ci.org</id>
+                                                    <url>https://repo.jenkins-ci.org/public/</url>
+                                                </repository>
+                                            </repositories>
+                                        </project>
+                                        """))),
+                text(
+                        null,
+                        """
+                                * @jenkinsci/sample-plugin-developers
+                                """,
+                        s -> s.path(".github/CODEOWNERS").noTrim()
+                ));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {
-      "* @jenkinsci/sample-plugin-developers",
-      "\n* @jenkinsci/sample-plugin-developers ",
-      "\n* @jenkinsci/sample-plugin-developers\n",
+            "* @jenkinsci/sample-plugin-developers",
+            "\n* @jenkinsci/sample-plugin-developers ",
+            "\n* @jenkinsci/sample-plugin-developers\n" ,
     })
     void shouldNoOpIfTeamAlreadyDefinedForAll(String content) {
         rewriteRun(
-          pomXml(POM),
-          text(
-            content,
-            s -> s.path(".github/CODEOWNERS").noTrim()
-          )
+                pomXml(POM),
+                text(
+                        content,
+                        s -> s.path(".github/CODEOWNERS").noTrim()
+                )
         );
     }
 
@@ -212,75 +212,75 @@ class AddTeamToCodeownersTest implements RewriteTest {
         @Test
         void shouldNoOpIfInvalidTeamGenerated() {
             rewriteRun(
-              pomXml(
-                """
-                  <project>
-                      <parent>
-                          <groupId>org.jenkins-ci.plugins</groupId>
-                          <artifactId>plugin</artifactId>
-                          <version>4.86</version>
-                      </parent>
-                      <artifactId>tool-labels-plugin</artifactId>
-                      <version>0.1</version>
-                      <repositories>
-                          <repository>
-                              <id>maven-central</id>
-                              <url>https://repo1.maven.org/maven2/</url>
-                          </repository>
-                          <repository>
-                              <id>repo.jenkins-ci.org</id>
-                              <url>https://repo.jenkins-ci.org/public/</url>
-                          </repository>
-                      </repositories>
-                  </project>
-                  """
-              ),
-              text(
-                "* @global-owner1",
-                s -> s.path(".github/CODEOWNERS").noTrim()
-              )
+                    pomXml(
+                            """
+                                    <project>
+                                        <parent>
+                                            <groupId>org.jenkins-ci.plugins</groupId>
+                                            <artifactId>plugin</artifactId>
+                                            <version>4.86</version>
+                                        </parent>
+                                        <artifactId>tool-labels-plugin</artifactId>
+                                        <version>0.1</version>
+                                        <repositories>
+                                            <repository>
+                                                <id>maven-central</id>
+                                                <url>https://repo1.maven.org/maven2/</url>
+                                            </repository>
+                                            <repository>
+                                                <id>repo.jenkins-ci.org</id>
+                                                <url>https://repo.jenkins-ci.org/public/</url>
+                                            </repository>
+                                        </repositories>
+                                    </project>
+                                    """
+                    ),
+                    text(
+                            "* @global-owner1",
+                            s -> s.path(".github/CODEOWNERS").noTrim()
+                    )
             );
         }
 
         @Test
         void shouldNoOpIfInvalidTeamGeneratedAndCodeownersFileAbsent() {
             rewriteRun(
-              pomXml(
-                """
-                  <project>
-                      <parent>
-                          <groupId>org.jenkins-ci.plugins</groupId>
-                          <artifactId>plugin</artifactId>
-                          <version>4.86</version>
-                      </parent>
-                      <artifactId>tool-labels-plugin</artifactId>
-                      <version>0.1</version>
-                      <repositories>
-                          <repository>
-                              <id>maven-central</id>
-                              <url>https://repo1.maven.org/maven2/</url>
-                          </repository>
-                          <repository>
-                              <id>repo.jenkins-ci.org</id>
-                              <url>https://repo.jenkins-ci.org/public/</url>
-                          </repository>
-                      </repositories>
-                  </project>
-                  """
-              )
+                    pomXml(
+                            """
+                                    <project>
+                                        <parent>
+                                            <groupId>org.jenkins-ci.plugins</groupId>
+                                            <artifactId>plugin</artifactId>
+                                            <version>4.86</version>
+                                        </parent>
+                                        <artifactId>tool-labels-plugin</artifactId>
+                                        <version>0.1</version>
+                                        <repositories>
+                                            <repository>
+                                                <id>maven-central</id>
+                                                <url>https://repo1.maven.org/maven2/</url>
+                                            </repository>
+                                            <repository>
+                                                <id>repo.jenkins-ci.org</id>
+                                                <url>https://repo.jenkins-ci.org/public/</url>
+                                            </repository>
+                                        </repositories>
+                                    </project>
+                                    """
+                    )
             );
         }
 
         @Test
         void shouldNotModifyNonCodeowners() {
             rewriteRun(
-              pomXml(POM),
-              text("*.iml",
-                s -> s.path(".gitignore")),
-              text(
-                "* @jenkinsci/sample-plugin-developers",
-                s -> s.path(".github/CODEOWNERS").noTrim()
-              )
+                    pomXml(POM),
+                    text("*.iml",
+                            s -> s.path(".gitignore")),
+                    text(
+                            "* @jenkinsci/sample-plugin-developers",
+                            s -> s.path(".github/CODEOWNERS").noTrim()
+                    )
             );
         }
     }

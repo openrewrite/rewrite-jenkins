@@ -48,7 +48,7 @@ public class UpgradeJavaVersion extends ScanningRecipe<AtomicBoolean> {
     String displayName = "Upgrade jenkins java version";
 
     String description = "Upgrades the version of java specified in Jenkins groovy scripts. " +
-               "Will not downgrade if the version is newer than the specified version.";
+            "Will not downgrade if the version is newer than the specified version.";
 
     @Override
     public AtomicBoolean getInitialValue(ExecutionContext ctx) {

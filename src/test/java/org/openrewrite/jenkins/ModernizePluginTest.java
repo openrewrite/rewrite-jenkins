@@ -32,29 +32,29 @@ import static org.openrewrite.maven.Assertions.pomXml;
 class ModernizePluginTest implements RewriteTest {
     @Language("java")
     private final String javax = """
-      package javax.inject;
+            package javax.inject;
 
-      import java.lang.annotation.Documented;
-      import java.lang.annotation.Retention;
-      import static java.lang.annotation.RetentionPolicy.RUNTIME;
+            import java.lang.annotation.Documented;
+            import java.lang.annotation.Retention;
+            import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
-      @Documented
-      @Retention(RUNTIME)
-      public @interface Singleton {}
-      """;
+            @Documented
+            @Retention(RUNTIME)
+            public @interface Singleton {}
+            """;
 
     @Language("java")
     private final String jakarta = """
-      package jakarta.inject;
+            package jakarta.inject;
 
-      import java.lang.annotation.Documented;
-      import java.lang.annotation.Retention;
-      import static java.lang.annotation.RetentionPolicy.RUNTIME;
+            import java.lang.annotation.Documented;
+            import java.lang.annotation.Retention;
+            import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
-      @Documented
-      @Retention(RUNTIME)
-      public @interface Singleton {}
-      """;
+            @Documented
+            @Retention(RUNTIME)
+            public @interface Singleton {}
+            """;
 
     @Override
     public void defaults(RecipeSpec spec) {
@@ -66,58 +66,58 @@ class ModernizePluginTest implements RewriteTest {
     @Test
     void shouldDoTheWorks() {
         var versionsBefore = new Versions(
-          "4.75",
-          "2.387.3",
-          "bom-2.387.x",
-          "2516.v113cb_3d00317"
+                "4.75",
+                "2.387.3",
+                "bom-2.387.x",
+                "2516.v113cb_3d00317"
         );
         rewriteRun(
-          pomXml(
-            versionsBefore.asPomXml(),
-            spec -> spec.after(after -> {
-                Versions versionsAfter = Versions.parse(after);
-                assertThat(versionsAfter.parentVersion()).isGreaterThan(versionsBefore.parentVersion());
-                assertThat(versionsAfter.propertyVersion()).isGreaterThan(versionsBefore.propertyVersion());
-                assertThat(versionsAfter.bomArtifactId()).isGreaterThan(versionsBefore.bomArtifactId());
-                assertThat(versionsAfter.bomVersion()).isGreaterThan(versionsBefore.bomVersion());
-                return versionsAfter.asPomXml();
-            })
-          ),
-          srcMainJava(spec -> spec.path("something/Example.java"),
-            //language=java
-            java(
-              """
-                package something;
+                pomXml(
+                        versionsBefore.asPomXml(),
+                        spec -> spec.after(after -> {
+                            Versions versionsAfter = Versions.parse(after);
+                            assertThat(versionsAfter.parentVersion()).isGreaterThan(versionsBefore.parentVersion());
+                            assertThat(versionsAfter.propertyVersion()).isGreaterThan(versionsBefore.propertyVersion());
+                            assertThat(versionsAfter.bomArtifactId()).isGreaterThan(versionsBefore.bomArtifactId());
+                            assertThat(versionsAfter.bomVersion()).isGreaterThan(versionsBefore.bomVersion());
+                            return versionsAfter.asPomXml();
+                        })
+                ),
+                srcMainJava(spec -> spec.path("something/Example.java"),
+                        //language=java
+                        java(
+                                """
+                                        package something;
 
-                import javax.inject.Singleton;
+                                        import javax.inject.Singleton;
 
-                @Singleton
-                class Example {
-                    int add(int a, int b) { return a + b; }
-                }
-                """,
-              """
-                package something;
+                                        @Singleton
+                                        class Example {
+                                            int add(int a, int b) { return a + b; }
+                                        }
+                                        """,
+                                """
+                                        package something;
 
-                import jakarta.inject.Singleton;
+                                        import jakarta.inject.Singleton;
 
-                @Singleton
-                class Example {
-                    int add(int a, int b) { return a + b; }
-                }
-                """
-            )
-          )
+                                        @Singleton
+                                        class Example {
+                                            int add(int a, int b) { return a + b; }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     record Versions(String parentVersion, String propertyVersion, String bomArtifactId, String bomVersion) {
         static Versions parse(String pomXml) {
             return new Versions(
-              firstGroupFromFirstRegexMatch("        <version>([45]\\.[^<]+)", pomXml),
-              firstGroupFromFirstRegexMatch("<jenkins.version>([^<]+)", pomXml),
-              firstGroupFromFirstRegexMatch("<artifactId>(bom-[^<]+)", pomXml),
-              firstGroupFromFirstRegexMatch("                <version>([^<]+)", pomXml)
+                    firstGroupFromFirstRegexMatch("        <version>([45]\\.[^<]+)", pomXml),
+                    firstGroupFromFirstRegexMatch("<jenkins.version>([^<]+)", pomXml),
+                    firstGroupFromFirstRegexMatch("<artifactId>(bom-[^<]+)", pomXml),
+                    firstGroupFromFirstRegexMatch("                <version>([^<]+)", pomXml)
             );
         }
 
@@ -125,49 +125,50 @@ class ModernizePluginTest implements RewriteTest {
             return Pattern.compile(regex).matcher(pomXml).results().findFirst().orElseThrow(() -> new IllegalStateException(pomXml)).group(1);
         }
 
-        @Language("XML") String asPomXml() {
+        @Language("XML")
+        String asPomXml() {
             return """
-              <project>
-                  <parent>
-                      <groupId>org.jenkins-ci.plugins</groupId>
-                      <artifactId>plugin</artifactId>
-                      <version>%s</version>
-                      <relativePath/>
-                  </parent>
-                  <artifactId>example-plugin</artifactId>
-                  <version>0.8-SNAPSHOT</version>
-                  <properties>
-                      <jenkins.version>%s</jenkins.version>
-                  </properties>
-                  <dependencyManagement>
-                      <dependencies>
-                          <dependency>
-                              <groupId>io.jenkins.tools.bom</groupId>
-                              <artifactId>%s</artifactId>
-                              <version>%s</version>
-                              <type>pom</type>
-                              <scope>import</scope>
-                          </dependency>
-                      </dependencies>
-                  </dependencyManagement>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.jenkins-ci.plugins</groupId>
-                          <artifactId>junit</artifactId>
-                      </dependency>
-                  </dependencies>
-                  <repositories>
-                      <repository>
-                          <id>maven-central</id>
-                          <url>https://repo1.maven.org/maven2/</url>
-                      </repository>
-                      <repository>
-                          <id>repo.jenkins-ci.org</id>
-                          <url>https://repo.jenkins-ci.org/public/</url>
-                      </repository>
-                  </repositories>
-              </project>
-              """.formatted(parentVersion, propertyVersion, bomArtifactId, bomVersion);
+                    <project>
+                        <parent>
+                            <groupId>org.jenkins-ci.plugins</groupId>
+                            <artifactId>plugin</artifactId>
+                            <version>%s</version>
+                            <relativePath/>
+                        </parent>
+                        <artifactId>example-plugin</artifactId>
+                        <version>0.8-SNAPSHOT</version>
+                        <properties>
+                            <jenkins.version>%s</jenkins.version>
+                        </properties>
+                        <dependencyManagement>
+                            <dependencies>
+                                <dependency>
+                                    <groupId>io.jenkins.tools.bom</groupId>
+                                    <artifactId>%s</artifactId>
+                                    <version>%s</version>
+                                    <type>pom</type>
+                                    <scope>import</scope>
+                                </dependency>
+                            </dependencies>
+                        </dependencyManagement>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.jenkins-ci.plugins</groupId>
+                                <artifactId>junit</artifactId>
+                            </dependency>
+                        </dependencies>
+                        <repositories>
+                            <repository>
+                                <id>maven-central</id>
+                                <url>https://repo1.maven.org/maven2/</url>
+                            </repository>
+                            <repository>
+                                <id>repo.jenkins-ci.org</id>
+                                <url>https://repo.jenkins-ci.org/public/</url>
+                            </repository>
+                        </repositories>
+                    </project>
+                    """.formatted(parentVersion, propertyVersion, bomArtifactId, bomVersion);
         }
     }
 

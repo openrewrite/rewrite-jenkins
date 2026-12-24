@@ -32,57 +32,57 @@ class CreateJenkinsfileTest implements RewriteTest {
     @Test
     void createNewFile() {
         rewriteRun(
-          //language=groovy
-          groovy(
-            doesNotExist(),
-            """
-              /*~~(Parsed as Groovy)~~>*/pipeline {
-                  agent any
+                //language=groovy
+                groovy(
+                        doesNotExist(),
+                        """
+                                /*~~(Parsed as Groovy)~~>*/pipeline {
+                                    agent any
 
-                  stages {
-                      stage('Build') {
-                          steps {
-                              echo 'Building..'
-                          }
-                      }
-                      stage('Test') {
-                          steps {
-                              echo 'Testing..'
-                          }
-                      }
-                      stage('Deploy') {
-                          steps {
-                              echo 'Deploying....'
-                          }
-                      }
-                  }
-              }
-              """,
-            spec -> spec.path("Jenkinsfile")
-          )
+                                    stages {
+                                        stage('Build') {
+                                            steps {
+                                                echo 'Building..'
+                                            }
+                                        }
+                                        stage('Test') {
+                                            steps {
+                                                echo 'Testing..'
+                                            }
+                                        }
+                                        stage('Deploy') {
+                                            steps {
+                                                echo 'Deploying....'
+                                            }
+                                        }
+                                    }
+                                }
+                                """,
+                        spec -> spec.path("Jenkinsfile")
+                )
         );
     }
 
     @Test
     void doNotOverwriteExisting() {
         rewriteRun(
-          //language=groovy
-          groovy(
-            """
-              pipeline {
-                  agent any
+                //language=groovy
+                groovy(
+                        """
+                                pipeline {
+                                    agent any
 
-                  stages {
-                      stage('Build') {
-                          steps {
-                              echo 'Building..'
-                          }
-                      }
-                  }
-              }
-              """,
-            spec -> spec.path("Jenkinsfile")
-          )
+                                    stages {
+                                        stage('Build') {
+                                            steps {
+                                                echo 'Building..'
+                                            }
+                                        }
+                                    }
+                                }
+                                """,
+                        spec -> spec.path("Jenkinsfile")
+                )
         );
     }
 }

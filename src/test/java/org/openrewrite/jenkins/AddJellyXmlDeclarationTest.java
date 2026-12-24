@@ -33,45 +33,45 @@ class AddJellyXmlDeclarationTest implements RewriteTest {
     @Test
     void addJellyXmlDeclaration() {
         rewriteRun(
-          //language=xml
-          text(
-            """
-              <j:jelly xmlns:j="jelly:core">
-                <h1>Simple Example</h1>
-              </j:jelly>
-              """,
-            """
-              <?jelly escape-by-default='true'?>
-              <j:jelly xmlns:j="jelly:core">
-                <h1>Simple Example</h1>
-              </j:jelly>
-              """,
-            spec -> spec.path("example.jelly")
-          )
+                //language=xml
+                text(
+                        """
+                                <j:jelly xmlns:j="jelly:core">
+                                  <h1>Simple Example</h1>
+                                </j:jelly>
+                                """,
+                        """
+                                <?jelly escape-by-default='true'?>
+                                <j:jelly xmlns:j="jelly:core">
+                                  <h1>Simple Example</h1>
+                                </j:jelly>
+                                """,
+                        spec -> spec.path("example.jelly")
+                )
         );
     }
 
     @Test
     void addXmlDeclarationToJellyFile() {
         rewriteRun(
-          spec -> spec.expectedCyclesThatMakeChanges(1),
-          //language=xml
-          text(
-            """
-              <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define">
-                  <st:contentType value="text/html"/>
-                  <h1>Hello, World!</h1>
-              </j:jelly>
-              """,
-            """
-              <?jelly escape-by-default='true'?>
-              <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define">
-                  <st:contentType value="text/html"/>
-                  <h1>Hello, World!</h1>
-              </j:jelly>
-              """,
-            spec -> spec.path("example.jelly")
-          )
+                spec -> spec.expectedCyclesThatMakeChanges(1),
+                //language=xml
+                text(
+                        """
+                                <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define">
+                                    <st:contentType value="text/html"/>
+                                    <h1>Hello, World!</h1>
+                                </j:jelly>
+                                """,
+                        """
+                                <?jelly escape-by-default='true'?>
+                                <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define">
+                                    <st:contentType value="text/html"/>
+                                    <h1>Hello, World!</h1>
+                                </j:jelly>
+                                """,
+                        spec -> spec.path("example.jelly")
+                )
         );
     }
 
@@ -79,17 +79,17 @@ class AddJellyXmlDeclarationTest implements RewriteTest {
     void doNotAddXmlDeclarationIfAlreadyPresent() {
         //language=xml
         rewriteRun(
-          spec -> spec.expectedCyclesThatMakeChanges(0),
-          text(
-            """
-              <?jelly escape-by-default='true'?>
-              <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define">
-                  <st:contentType value="text/html"/>
-                  <h1>Hello, World!</h1>
-              </j:jelly>
-              """,
-            spec -> spec.path("example.jelly")
-          )
+                spec -> spec.expectedCyclesThatMakeChanges(0),
+                text(
+                        """
+                                <?jelly escape-by-default='true'?>
+                                <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define">
+                                    <st:contentType value="text/html"/>
+                                    <h1>Hello, World!</h1>
+                                </j:jelly>
+                                """,
+                        spec -> spec.path("example.jelly")
+                )
         );
     }
 }
